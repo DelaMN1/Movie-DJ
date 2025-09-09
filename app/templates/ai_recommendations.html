@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+
+{% block title %}AI Movie Recommendations - Movie DJ{% endblock %}
+
+{% block content %}
+<!-- Header Section -->
+<section class="relative py-16 bg-gradient-to-br from-background via-background/95 to-background/90">
+    <div class="container mx-auto px-4">
+        <!-- Breadcrumb -->
+        <nav class="mb-8">
+            <ol class="flex items-center space-x-3">
+                <li>
+                    <a href="{{ url_for('main.index') }}" 
+                       class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-lg group">
+                        <i class="fas fa-home text-sm group-hover:scale-110 transition-transform duration-200"></i>
+                        <span class="font-medium">Back to Home</span>
+                    </a>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-chevron-right mx-3 text-primary/60 text-lg"></i>
+                    <span class="px-4 py-2 bg-muted/50 text-foreground rounded-lg font-medium border border-border/30">
+                        AI Recommendations
+                    </span>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
+                AI Movie Recommendations
+            </h1>
+            <p class="text-lg text-muted-foreground mb-6">
+                Personalized movie suggestions based on your watched films
+            </p>
+            
+            <!-- User Stats -->
+            <div class="inline-flex items-center gap-6 bg-card/50 backdrop-blur-sm rounded-full px-8 py-4 border border-border/30">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-film text-primary"></i>
+                    <span class="text-sm text-muted-foreground">Watched:</span>
+                    <span class="text-lg font-semibold text-foreground" id="watchedCount">{{ watched_count }}</span>
+                </div>
+                <div class="w-px h-6 bg-border/50"></div>
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-robot text-primary"></i>
+                    <span class="text-sm text-muted-foreground">AI Ready:</span>
+                    <span class="text-lg font-semibold text-foreground" id="aiReadyStatus">
+                        {% if watched_count > 0 %}Ready{% else %}Need Movies{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Generate Recommendations Section -->
+<section class="py-12 bg-background">
+    <div class="container mx-auto px-4">
+        <!-- Generate Button -->
+        <div class="text-center mb-12">
+            <button id="generateBtn" 
+                    class="btn btn-primary btn-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    onclick="generateRecommendations()"
+                    {% if watched_count == 0 %}disabled{% endif %}>
+                <i class="fas fa-magic mr-2"></i>
+                {% if watched_count == 0 %}
+                    Watch Some Movies First
+                {% else %}
+                    Generate AI Recommendations
+                {% endif %}
+            </button>
+            
+            {% if watched_count == 0 %}
+            <p class="text-muted-foreground mt-4">
+                <i class="fas fa-info-circle mr-2"></i>
+                Watch some movies first to get personalized AI recommendations!
+            </p>
+            <div class="mt-6">
+                <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-compass mr-2"></i>
+                    Explore Movies
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Loading State -->
+        <div id="loadingState" class="hidden text-center py-16">
+            <div class="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-full flex items-center justify-center">
+                <i class="fas fa-robot text-2xl text-primary animate-pulse"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-foreground mb-2">AI is Analyzing Your Taste...</h3>
+            <p class="text-muted-foreground mb-4">
+                Our AI is studying your watched movies to generate personalized recommendations
+            </p>
+            <div class="flex justify-center">
+                <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+        </div>
+        
+        <!-- Recommendations Display -->
+        <div id="recommendationsContainer" class="hidden">
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-foreground mb-2">Your AI Recommendations</h2>
+                    <p class="text-muted-foreground" id="recommendationsSubtitle">
+                        Based on your watched movies
+                    </p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="generateRecommendations()" class="btn btn-secondary">
+                        <i class="fas fa-refresh mr-2"></i>
+                        Generate More
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Recommendations Grid -->
+            <div id="recommendationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Recommendations will be populated here -->
+            </div>
+        </div>
+        
+        <!-- Recent Recommendations -->
+        {% if recent_recommendations %}
+        <div class="mt-16">
+            <h3 class="text-xl font-semibold text-foreground mb-6">Recent Recommendations</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for rec in recent_recommendations %}
+                <div class="movie-card bg-card border border-border rounded-xl overflow-hidden shadow-lg">
+                    <!-- Movie content will be populated via JavaScript -->
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentRecommendations = [];
+
+// Generate AI recommendations
+async function generateRecommendations() {
+    const generateBtn = document.getElementById('generateBtn');
+    const loadingState = document.getElementById('loadingState');
+    const recommendationsContainer = document.getElementById('recommendationsContainer');
+    
+    // Show loading state
+    generateBtn.disabled = true;
+    generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+    loadingState.classList.remove('hidden');
+    recommendationsContainer.classList.add('hidden');
+    
+    try {
+        const response = await fetch('/ai-recommendations/generate-from-watched', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                count: 12
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            currentRecommendations = data.recommendations;
+            displayRecommendations(data.recommendations, data.message);
+        } else {
+            showError(data.message || 'Failed to generate recommendations');
+        }
+        
+    } catch (error) {
+        console.error('Error generating recommendations:', error);
+        showError('Network error. Please try again.');
+    } finally {
+        // Hide loading state
+        loadingState.classList.add('hidden');
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate AI Recommendations';
+    }
+}
+
+// Display recommendations
+function displayRecommendations(recommendations, message) {
+    const container = document.getElementById('recommendationsContainer');
+    const grid = document.getElementById('recommendationsGrid');
+    const subtitle = document.getElementById('recommendationsSubtitle');
+    
+    // Update subtitle
+    subtitle.textContent = message;
+    
+    // Clear grid
+    grid.innerHTML = '';
+    
+    // Add recommendation cards
+    recommendations.forEach(rec => {
+        const card = createRecommendationCard(rec);
+        grid.appendChild(card);
+    });
+    
+    // Show container
+    container.classList.remove('hidden');
+    
+    // Scroll to recommendations
+    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Create recommendation card
+function createRecommendationCard(rec) {
+    const movie = rec.movie;
+    const card = document.createElement('div');
+    card.className = 'movie-card group bg-card border border-border rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2';
+    card.dataset.recommendationId = rec.id;
+    
+    card.innerHTML = `
+        <!-- Movie Poster -->
+        <div class="relative aspect-[2/3] overflow-hidden">
+            ${movie.poster_url ? 
+                `<img src="${movie.poster_url}" alt="${movie.title} poster" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" loading="lazy">` :
+                `<div class="w-full h-full bg-muted flex items-center justify-center">
+                    <i class="fas fa-film text-4xl text-muted-foreground"></i>
+                </div>`
+            }
+            
+            <!-- AI Badge -->
+            <div class="absolute top-3 left-3 bg-primary text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                <i class="fas fa-robot"></i>
+                AI Pick
+            </div>
+            
+            <!-- Confidence Score -->
+            <div class="absolute top-3 right-3 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-semibold">
+                ${Math.round(rec.confidence_score * 100)}% Match
+            </div>
+        </div>
+        
+        <!-- Movie Info -->
+        <div class="p-4">
+            <h3 class="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors duration-200">
+                ${movie.title}
+            </h3>
+            
+            <!-- AI Commentary -->
+            <div class="mb-3 p-3 bg-primary/5 rounded-lg border border-primary/10">
+                <p class="text-sm text-muted-foreground italic">
+                    <i class="fas fa-lightbulb text-primary mr-1"></i>
+                    ${rec.commentary}
+                </p>
+            </div>
+            
+            <!-- Movie Stats -->
+            <div class="flex items-center justify-between text-xs text-muted-foreground mb-3">
+                ${movie.release_date ? 
+                    `<span class="flex items-center gap-1">
+                        <i class="fas fa-calendar-alt"></i>
+                        ${movie.release_date.substring(0, 4)}
+                    </span>` : ''
+                }
+                ${movie.vote_average && movie.vote_average > 0 ? 
+                    `<span class="flex items-center gap-1">
+                        <i class="fas fa-star text-yellow-500"></i>
+                        ${movie.vote_average.toFixed(1)}
+                    </span>` : ''
+                }
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="flex gap-2">
+                <button class="flex-1 bg-green-500 hover:bg-green-600 text-white border border-green-500 py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 like-btn"
+                        onclick="recordFeedback(${rec.id}, 'like', this)">
+                    <i class="fas fa-thumbs-up"></i>
+                    Like
+                </button>
+                
+                <button class="flex-1 bg-red-500 hover:bg-red-600 text-white border border-red-500 py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 dislike-btn"
+                        onclick="recordFeedback(${rec.id}, 'dislike', this)">
+                    <i class="fas fa-thumbs-down"></i>
+                    Dislike
+                </button>
+            </div>
+        </div>
+    `;
+    
+    return card;
+}
+
+// Record user feedback
+async function recordFeedback(recommendationId, action, button) {
+    const originalText = button.innerHTML;
+    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recording...';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/ai-recommendations/feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                recommendation_id: recommendationId,
+                action: action
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success feedback
+            button.innerHTML = action === 'like' ? 
+                '<i class="fas fa-check"></i> Liked!' : 
+                '<i class="fas fa-check"></i> Disliked!';
+            
+            button.classList.add('bg-green-600');
+            
+            // Show notification
+            showNotification(data.message, 'success');
+            
+            // Update stats
+            updateUserStats();
+            
+        } else {
+            throw new Error(data.message);
+        }
+        
+    } catch (error) {
+        console.error('Error recording feedback:', error);
+        button.innerHTML = originalText;
+        button.disabled = false;
+        showNotification('Failed to record feedback. Please try again.', 'error');
+    }
+}
+
+// Update user statistics
+async function updateUserStats() {
+    try {
+        const response = await fetch('/ai-recommendations/user-stats');
+        const data = await response.json();
+        
+        if (data.success) {
+            // Update watched count
+            const watchedCountElement = document.getElementById('watchedCount');
+            if (watchedCountElement) {
+                watchedCountElement.textContent = data.stats.total_watched;
+            }
+            
+            // Update AI ready status
+            const aiReadyElement = document.getElementById('aiReadyStatus');
+            if (aiReadyElement) {
+                aiReadyElement.textContent = data.stats.total_watched > 0 ? 'Ready' : 'Need Movies';
+            }
+            
+        }
+    } catch (error) {
+        console.error('Error updating user stats:', error);
+    }
+}
+
+// Show notification
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg border transition-all duration-300 transform translate-x-full ${
+        type === 'success' ? 'bg-green-500 text-white border-green-600' :
+        type === 'error' ? 'bg-red-500 text-white border-red-600' :
+        'bg-blue-500 text-white border-blue-600'
+    }`;
+    
+    notification.innerHTML = `
+        <div class="flex items-center gap-3">
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            notification.remove();
+        }, 300);
+    }, 3000);
+}
+
+// Show error
+function showError(message) {
+    showNotification(message, 'error');
+}
+
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('AI Recommendations page loaded');
+    
+    // Update user stats on page load
+    updateUserStats();
+});
+</script>
+{% endblock %} 

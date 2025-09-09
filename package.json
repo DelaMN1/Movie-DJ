@@ -1,0 +1,14 @@
+{
+  "name": "movie-dj",
+  "version": "1.0.0",
+  "description": "Movie recommendation web application",
+  "scripts": {
+    "build-css": "tailwindcss -i ./app/static/input.css -o ./app/static/output.css --watch",
+    "dev": "python run.py"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.3.6",
+    "postcss": "^8.4.32",
+    "autoprefixer": "^10.4.16"
+  }
+}

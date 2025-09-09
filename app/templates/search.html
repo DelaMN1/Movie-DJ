@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Search Movies - Movie DJ{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col">
+    <!-- Hero Section -->
+    <div class="text-center py-16 px-4">
+        <h1 class="text-4xl md:text-6xl font-display font-bold mb-6">
+            <span class="text-white">Search </span>
+            <span class="text-gradient-hero">Movies</span>
+        </h1>
+        <p class="text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
+            Discover movies from around the world using our powerful search engine powered by TMDB.
+        </p>
+    </div>
+
+    <!-- Search Form -->
+    <div class="flex-1 px-4 pb-16">
+        <div class="max-w-4xl mx-auto">
+            <!-- Search Form -->
+            <div class="bg-card/50 backdrop-blur-sm rounded-xl border border-border/30 p-8 mb-8">
+                <form id="search-form" class="space-y-6">
+                    <div>
+                        <label for="search-query" class="block text-sm font-medium text-foreground mb-2">
+                            Movie Title
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                id="search-query" 
+                                name="query" 
+                                placeholder="Enter a movie title (e.g., 'The Dark Knight', 'Inception')"
+                                class="input w-full pl-4 pr-12"
+                                required
+                            >
+                            <button 
+                                type="submit" 
+                                class="absolute right-2 top-1/2 transform -translate-y-1/2 btn btn-hero btn-sm"
+                            >
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="hidden text-center py-8">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                <p class="text-foreground text-lg">Searching for movies...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error" class="hidden text-center py-8">
+                <i class="fas fa-exclamation-triangle text-4xl text-yellow-500 mb-4"></i>
+                <p id="error-message" class="text-foreground text-lg"></p>
+                <button onclick="clearError()" class="btn btn-hero mt-4">
+                    Try Again
+                </button>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 id="results-title" class="text-2xl font-display font-bold text-gradient-hero"></h2>
+                    <span id="results-count" class="text-muted-foreground"></span>
+                </div>
+                
+                <div id="movies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Movie cards will be populated here -->
+                </div>
+            </div>
+
+            <!-- No Results State -->
+            <div id="no-results" class="hidden text-center py-8">
+                <i class="fas fa-search text-4xl text-muted-foreground mb-4"></i>
+                <p class="text-foreground text-lg mb-4">No movies found for your search.</p>
+                <p class="text-muted-foreground">Try searching for a different movie title.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchForm = document.getElementById('search-form');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const results = document.getElementById('results');
+    const noResults = document.getElementById('no-results');
+    const moviesGrid = document.getElementById('movies-grid');
+    const resultsTitle = document.getElementById('results-title');
+    const resultsCount = document.getElementById('results-count');
+
+    searchForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const query = document.getElementById('search-query').value.trim();
+        if (!query) return;
+
+        // Show loading state
+        showLoading();
+        
+        try {
+            const response = await fetch('/api/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            });
+
+            const data = await response.json();
+            
+            if (data.success) {
+                if (data.movies && data.movies.length > 0) {
+                    showResults(data.movies, query);
+                } else {
+                    showNoResults(query);
+                }
+            } else {
+                showError(data.message || 'An error occurred while searching');
+            }
+        } catch (err) {
+            showError('Failed to connect to the server. Please try again.');
+        }
+    });
+
+    function showLoading() {
+        loading.classList.remove('hidden');
+        error.classList.add('hidden');
+        results.classList.add('hidden');
+        noResults.classList.add('hidden');
+    }
+
+    function showError(message) {
+        loading.classList.add('hidden');
+        error.classList.remove('hidden');
+        results.classList.add('hidden');
+        noResults.classList.add('hidden');
+        document.getElementById('error-message').textContent = message;
+    }
+
+    function showResults(movies, query) {
+        loading.classList.add('hidden');
+        error.classList.add('hidden');
+        results.classList.remove('hidden');
+        noResults.classList.add('hidden');
+
+        resultsTitle.textContent = `Search Results for "${query}"`;
+        resultsCount.textContent = `${movies.length} movie${movies.length !== 1 ? 's' : ''} found`;
+
+        moviesGrid.innerHTML = movies.map(movie => `
+            <div class="movie-card bg-card/50 backdrop-blur-sm rounded-xl border border-border/30 overflow-hidden hover:shadow-lg transition-all duration-300 hover:scale-105">
+                <div class="relative">
+                    ${movie.poster_url ? `
+                        <img src="${movie.poster_url}" alt="${movie.title}" class="w-full h-64 object-cover">
+                    ` : `
+                        <div class="w-full h-64 bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center">
+                            <i class="fas fa-film text-4xl text-muted-foreground"></i>
+                        </div>
+                    `}
+                    <div class="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-sm font-medium">
+                        ${movie.rating ? movie.rating.toFixed(1) : 'N/A'}
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold text-foreground mb-2 line-clamp-2">${movie.title}</h3>
+                    ${movie.year ? `<p class="text-muted-foreground text-sm mb-2">${movie.year}</p>` : ''}
+                    ${movie.plot ? `<p class="text-muted-foreground text-sm line-clamp-3 mb-4">${movie.plot}</p>` : ''}
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-2 mt-4">
+                        <button class="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2">
+                            <i class="fas fa-info-circle"></i>
+                            View Details
+                        </button>
+                        
+                        <!-- Watched Button -->
+                        <button class="watched-btn unwatched flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2 group" 
+                                data-movie-id="${movie.id}" 
+                                data-tmdb-id="${movie.tmdb_id}">
+                            <span class="btn-icon flex items-center">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                            <span class="btn-text">Mark as Watched</span>
+                            <span class="loading-spinner hidden">
+                                <i class="fas fa-spinner fa-spin"></i>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function showNoResults(query) {
+        loading.classList.add('hidden');
+        error.classList.add('hidden');
+        results.classList.add('hidden');
+        noResults.classList.remove('hidden');
+    }
+
+    window.clearError = function() {
+        error.classList.add('hidden');
+    };
+});
+</script>
+
+<!-- Include watched movies JavaScript -->
+<script src="{{ url_for('static', filename='js/watched-movies.js') }}"></script>
+{% endblock %} 

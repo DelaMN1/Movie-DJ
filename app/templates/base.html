@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Movie DJ - AI-Powered Movie Recommendations{% endblock %}</title>
+    
+    <!-- TailwindCSS -->
+    <link href="{{ url_for('static', filename='output.css') }}" rel="stylesheet">
+    
+    <!-- Animate.css for animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-background text-foreground font-sans min-h-screen">
+    <!-- Enhanced Navigation with Neo-Glassmorphism -->
+    <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="max-w-7xl mx-auto px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- Enhanced Logo/Brand -->
+                <div class="flex items-center space-x-4">
+                    <div class="w-10 h-10 bg-gradient-to-br from-sunset to-madder rounded-full flex items-center justify-center shadow-glass hover:shadow-cinema transition-all duration-300 hover:scale-110">
+                        <i class="fas fa-film text-white text-lg"></i>
+                    </div>
+                    <span class="text-2xl font-cinematic font-bold text-foreground tracking-wider">Movie DJ</span>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center space-x-8">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('main.index') }}" class="text-foreground hover:text-sunset transition-colors font-medium nav-link-underline">
+                        Home
+                    </a>
+                    <a href="{{ url_for('main.search_movies') }}" class="text-foreground hover:text-sunset transition-colors font-medium nav-link-underline">
+                        Search
+                    </a>
+                    <a href="{{ url_for('main.watched_movies_page') }}" class="text-foreground hover:text-sunset transition-colors font-medium nav-link-underline">
+                        <i class="fas fa-eye mr-1"></i>My Watched
+                        <span id="watched-count-badge" class="ml-2 bg-sunset text-white text-xs rounded-full px-2 py-1 hidden">0</span>
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Right Side Actions -->
+                <div class="flex items-center space-x-4">
+                    {% if current_user.is_authenticated %}
+                    <!-- User Menu -->
+                    <div class="relative group">
+                        <button class="flex items-center space-x-2 text-foreground hover:text-sunset transition-colors">
+                            <div class="w-8 h-8 bg-gradient-to-br from-sunset to-madder rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-white text-sm"></i>
+                            </div>
+                            <span class="font-medium">{{ current_user.username }}</span>
+                            <i class="fas fa-chevron-down text-xs transition-transform group-hover:rotate-180"></i>
+                        </button>
+                        
+                        <!-- Dropdown Menu -->
+                        <div class="absolute right-0 top-full mt-2 w-48 user-dropdown rounded-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                            <div class="py-2">
+                                <a href="{{ url_for('main.watched_movies_page') }}" class="block px-4 py-2 text-foreground hover:bg-muted/50 transition-colors">
+                                    <i class="fas fa-eye mr-2"></i>My Watched
+                                </a>
+                                <a href="{{ url_for('auth.profile') }}" class="block px-4 py-2 text-foreground hover:bg-muted/50 transition-colors">
+                                    <i class="fas fa-user-circle mr-2"></i>Profile
+                                </a>
+                                <a href="{{ url_for('auth.logout') }}" class="block px-4 py-2 text-foreground hover:bg-muted/50 transition-colors">
+                                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <!-- Auth Buttons -->
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-hero">
+                        Sign In
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline">
+                        Sign Up
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Movie Carousel -->
+    <section class="relative h-screen -mt-16">
+        <!-- Movie Carousel -->
+        <div class="hero-carousel relative h-full overflow-hidden">
+            <div class="carousel-container flex transition-transform duration-700 ease-in-out h-full">
+                <!-- Carousel slides will be populated by JavaScript -->
+            </div>
+            
+            <!-- Navigation Buttons -->
+            <button class="carousel-nav-btn carousel-prev absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all duration-300 hover:scale-110">
+                <i class="fas fa-chevron-left text-xl"></i>
+            </button>
+            <button class="carousel-nav-btn carousel-next absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-sm transition-all duration-300 hover:scale-110">
+                <i class="fas fa-chevron-right text-xl"></i>
+            </button>
+            
+            <!-- Carousel Indicators -->
+            <div class="carousel-indicators absolute bottom-8 left-1/2 -translate-x-1/2 flex space-x-3 z-10">
+                <!-- Indicators will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Smart Text Overlay - Only darkens the area behind the text -->
+        <div class="carousel-text-overlay">
+            <div class="carousel-text-content">
+                <h1 class="text-5xl md:text-7xl font-display font-bold text-white mb-6">
+                    Discover Your Next
+                    <span class="text-gradient-hero">Favorite Movie</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-white/90 mb-8 max-w-2xl">
+                    AI-powered recommendations that understand your taste. From blockbusters to hidden gems.
+                </p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.index') }}" class="btn btn-hero btn-lg text-lg px-8 py-4">
+                    <i class="fas fa-play mr-2"></i>Start Exploring
+                </a>
+                {% else %}
+                <div class="flex space-x-4">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-hero btn-lg text-lg px-8 py-4">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Get Started
+                    </a>
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline btn-lg text-lg px-8 py-4 text-white border-white hover:bg-white hover:text-background">
+                        <i class="fas fa-user-plus mr-2"></i>Learn More
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Flash Messages -->
+    <div id="flash-messages" class="fixed top-20 right-4 z-50 space-y-2">
+        <!-- Flash messages will be inserted here by JavaScript -->
+    </div>
+
+    <!-- Enhanced Main Content with Glassmorphism -->
+    <main class="pt-20 relative">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Enhanced Footer with Glassmorphism -->
+    <footer class="bg-glass border-t border-border/30 py-12 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-3 mb-4">
+                    <div class="w-8 h-8 bg-gradient-to-br from-sunset to-madder rounded-full flex items-center justify-center">
+                        <i class="fas fa-film text-white text-sm"></i>
+                    </div>
+                    <span class="text-xl font-cinematic font-bold text-foreground">Movie DJ</span>
+                </div>
+                <p class="text-muted-foreground font-medium">
+                    &copy; 2024 Movie DJ. Powered by machine learning and Flask.
+                </p>
+                <p class="text-muted-foreground/60 text-sm mt-3 font-sans">
+                    Upload your movie dataset and get intelligent recommendations
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Hero Carousel Functionality
+        class HeroCarousel {
+            constructor() {
+                this.currentSlide = 0;
+                this.slides = [];
+                this.autoPlayInterval = null;
+                this.autoPlayDelay = 5000; // 5 seconds between slides
+                this.isInitialized = false;
+                
+                this.init();
+            }
+            
+            async init() {
+                // Always load fresh slides on initialization
+                await this.loadSlides();
+                this.setupEventListeners();
+                this.startAutoPlay();
+                this.updateCarousel();
+                this.isInitialized = true;
+            }
+            
+            async loadSlides() {
+                try {
+                    // Add cache-busting timestamp to ensure fresh data
+                    const timestamp = Date.now();
+                    const response = await fetch(`/api/hero-slides?_t=${timestamp}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        this.slides = data.slides || [];
+                        console.log(`Loaded ${this.slides.length} fresh hero slides`);
+                    } else {
+                        // Fallback to default slides if API fails
+                        this.slides = this.getDefaultSlides();
+                        console.log('Using default hero slides');
+                    }
+                } catch (error) {
+                    console.log('Using default hero slides due to error:', error);
+                    this.slides = this.getDefaultSlides();
+                }
+            }
+            
+            getDefaultSlides() {
+                return [
+                    {
+                        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Cinema Magic',
+                        subtitle: 'Where stories come to life',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Movie Night',
+                        subtitle: 'Unforgettable experiences await',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Film Festival',
+                        subtitle: 'Celebrating the art of cinema',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1574267432553-4b4628081c31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Classic Cinema',
+                        subtitle: 'Timeless stories that never fade',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Cinema Magic',
+                        subtitle: 'Where stories come to life',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Movie Night',
+                        subtitle: 'Unforgettable experiences await',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Film Festival',
+                        subtitle: 'Celebrating the art of cinema',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1574267432553-4b4628081c31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Classic Cinema',
+                        subtitle: 'Timeless stories that never fade',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Cinema Magic',
+                        subtitle: 'Where stories come to life',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Movie Night',
+                        subtitle: 'Unforgettable experiences await',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Film Festival',
+                        subtitle: 'Celebrating the art of cinema',
+                        rating: 0
+                    },
+                    {
+                        image: 'https://images.unsplash.com/photo-1574267432553-4b4628081c31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80',
+                        title: 'Classic Cinema',
+                        subtitle: 'Timeless stories that never fade',
+                        rating: 0
+                    }
+                ];
+            }
+            
+            setupEventListeners() {
+                // Navigation buttons
+                const prevBtn = document.querySelector('.carousel-prev');
+                const nextBtn = document.querySelector('.carousel-next');
+                
+                if (prevBtn) prevBtn.addEventListener('click', () => this.prevSlide());
+                if (nextBtn) nextBtn.addEventListener('click', () => this.nextSlide());
+                
+                // Keyboard navigation
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') this.prevSlide();
+                    if (e.key === 'ArrowRight') this.nextSlide();
+                });
+                
+                // Pause auto-play on hover
+                const carousel = document.querySelector('.hero-carousel');
+                if (carousel) {
+                    carousel.addEventListener('mouseenter', () => this.pauseAutoPlay());
+                    carousel.addEventListener('mouseleave', () => this.startAutoPlay());
+                }
+                
+                // Listen for page visibility changes to pause/resume auto-play
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.pauseAutoPlay();
+                    } else {
+                        this.startAutoPlay();
+                    }
+                });
+            }
+            
+            updateCarousel() {
+                const container = document.querySelector('.carousel-container');
+                const indicators = document.querySelector('.carousel-indicators');
+                
+                if (!container) return;
+                
+                // Update slides - no text overlay needed since we have a dedicated text area
+                container.innerHTML = this.slides.map((slide, index) => `
+                    <div class="carousel-slide" style="background-image: url('${slide.image}')">
+                        <!-- Slide background only - text is handled by the dedicated overlay -->
+                    </div>
+                `).join('');
+                
+                // Update indicators
+                if (indicators) {
+                    indicators.innerHTML = this.slides.map((_, index) => `
+                        <button class="carousel-indicator ${index === this.currentSlide ? 'active' : ''}" 
+                                onclick="window.heroCarousel.goToSlide(${index})">
+                        </button>
+                    `).join('');
+                }
+                
+                // Update slide position
+                container.style.transform = `translateX(-${this.currentSlide * 100}%)`;
+            }
+            
+            nextSlide() {
+                this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+                this.updateCarousel();
+            }
+            
+            prevSlide() {
+                this.currentSlide = this.currentSlide === 0 ? this.slides.length - 1 : this.currentSlide - 1;
+                this.updateCarousel();
+            }
+            
+            goToSlide(index) {
+                this.currentSlide = index;
+                this.updateCarousel();
+            }
+            
+            startAutoPlay() {
+                if (this.autoPlayInterval) return;
+                this.autoPlayInterval = setInterval(() => this.nextSlide(), this.autoPlayDelay);
+            }
+            
+            pauseAutoPlay() {
+                if (this.autoPlayInterval) {
+                    clearInterval(this.autoPlayInterval);
+                    this.autoPlayInterval = null;
+                }
+            }
+            
+            // Method to refresh slides (useful for page navigation)
+            async refreshSlides() {
+                this.currentSlide = 0;
+                await this.loadSlides();
+                this.updateCarousel();
+            }
+        }
+        
+        // Initialize carousel when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            window.heroCarousel = new HeroCarousel();
+        });
+        
+        // Refresh slides when returning to the page (for SPA-like behavior)
+        window.addEventListener('focus', () => {
+            if (window.heroCarousel && window.heroCarousel.isInitialized) {
+                window.heroCarousel.refreshSlides();
+            }
+        });
+    </script>
+    
+    <!-- Watched Count Badge Script -->
+    <script>
+        // Function to update watched count badge
+        async function updateWatchedCountBadge() {
+            try {
+                const response = await fetch('/api/watched-movies?per_page=1');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const badge = document.getElementById('watched-count-badge');
+                    if (badge) {
+                        const count = data.pagination.total;
+                        badge.textContent = count;
+                        badge.classList.toggle('hidden', count === 0);
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating watched count badge:', error);
+            }
+        }
+        
+        // Update badge on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.querySelector('.nav-link-underline')) {
+                updateWatchedCountBadge();
+            }
+        });
+        
+        // Listen for custom events when movies are marked as watched
+        document.addEventListener('movieWatched', updateWatchedCountBadge);
+        document.addEventListener('movieUnwatched', updateWatchedCountBadge);
+    </script>
+    
+    {% block extra_scripts %}{% endblock %}
+    {% block scripts %}{% endblock %}
+    
+
+</body>
+</html>

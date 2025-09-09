@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+
+{% block title %}{{ genre.name }} Movies - Movie DJ{% endblock %}
+
+{% block content %}
+<!-- Genre Header Section -->
+<section class="relative py-16 bg-gradient-to-br from-background via-background/95 to-background/90">
+    <div class="container mx-auto px-4">
+        <!-- Breadcrumb -->
+        <nav class="mb-8">
+            <ol class="flex items-center space-x-3">
+                <li>
+                    <a href="{{ url_for('main.index') }}" 
+                       class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 rounded-lg transition-all duration-200 hover:scale-105 hover:shadow-lg group">
+                        <i class="fas fa-home text-sm group-hover:scale-110 transition-transform duration-200"></i>
+                        <span class="font-medium">Back to Genres</span>
+                    </a>
+                </li>
+                <li class="flex items-center">
+                    <i class="fas fa-chevron-right mx-3 text-primary/60 text-lg"></i>
+                    <span class="px-4 py-2 bg-muted/50 text-foreground rounded-lg font-medium border border-border/30">
+                        {{ genre.name }}
+                    </span>
+                </li>
+            </ol>
+        </nav>
+
+        <!-- Genre Header -->
+        <div class="flex flex-col lg:flex-row items-start lg:items-center gap-8 mb-12">
+            <!-- Genre Image -->
+            {% if genre_image %}
+            <div class="relative w-32 h-32 lg:w-40 lg:h-40 rounded-2xl overflow-hidden shadow-2xl">
+                <img src="{{ genre_image }}" 
+                     alt="{{ genre.name }} movies" 
+                     class="w-full h-full object-cover"
+                     loading="lazy">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+            </div>
+            {% endif %}
+            
+            <!-- Genre Info -->
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-display font-bold text-foreground mb-4">
+                    Top 25 {{ genre.name }} Movies
+                </h1>
+                <p class="text-lg text-muted-foreground mb-6">
+                    Discover the best {{ genre.name.lower() }} films
+                </p>
+                
+                <!-- Movies Counter -->
+                <div class="inline-flex items-center gap-3 bg-card/50 backdrop-blur-sm rounded-full px-6 py-3 border border-border/30">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-film text-muted-foreground"></i>
+                        <span class="text-sm text-muted-foreground">Total:</span>
+                        <span class="text-sm font-semibold text-foreground">{{ movies|length }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Movies Grid Section -->
+<section class="py-12 bg-background">
+    <div class="container mx-auto px-4">
+        <!-- Section Header -->
+        <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl lg:text-3xl font-display font-bold text-foreground">
+                Top {{ movies|length }} {{ genre.name }} Movies
+            </h2>
+            
+            <!-- Sort Options -->
+            <div class="flex items-center gap-4">
+                <span class="text-sm text-muted-foreground">Sort by:</span>
+                <select id="sortSelect" class="bg-card border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    <option value="popularity">Popularity</option>
+                    <option value="rating">Rating</option>
+                    <option value="year">Year</option>
+                    <option value="title">Title</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Movies Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6" id="moviesGrid">
+            {% for movie in movies %}
+            {% if movie and movie.title and movie.tmdb_id %}
+            <div class="movie-card group bg-card border border-border rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2" 
+                 data-popularity="{{ movie.popularity or 0 }}" 
+                 data-rating="{{ movie.rating or 0 }}" 
+                 data-year="{{ movie.year or 0 }}" 
+                 data-title="{{ (movie.title or '')|lower }}">
+                
+                <!-- Movie Poster -->
+                <div class="relative aspect-[2/3] overflow-hidden">
+                    {% if movie.poster_url %}
+                    <img src="{{ movie.poster_url }}" 
+                         alt="{{ movie.title }} poster" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                         loading="lazy"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    
+                    <!-- Fallback poster if image fails to load -->
+                    <div class="w-full h-full bg-gradient-to-br from-muted to-muted/50 flex items-center justify-center" 
+                         style="display: {% if movie.poster_url %}none{% else %}flex{% endif %};">
+                        <i class="fas fa-film text-4xl text-muted-foreground"></i>
+                    </div>
+                    
+                    <!-- Rating Badge -->
+                    {% if movie.rating and movie.rating > 0 %}
+                    <div class="absolute top-3 right-3 bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                        <i class="fas fa-star text-xs"></i>
+                        {{ "%.1f"|format(movie.rating) }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Year Badge -->
+                    {% if movie.year and movie.year > 0 %}
+                    <div class="absolute top-3 left-3 bg-background/80 backdrop-blur-sm text-foreground px-2 py-1 rounded-full text-xs font-semibold">
+                        {{ movie.year }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Overlay - Always visible but with hover effects -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-100 transition-all duration-300">
+                        <div class="absolute bottom-4 left-4 right-4 space-y-2">
+                            <!-- View Details Button -->
+                            <button class="w-full bg-primary text-primary-foreground py-2 px-4 rounded-lg text-sm font-semibold hover:bg-primary/90 transition-colors duration-200 flex items-center justify-center gap-2">
+                                <i class="fas fa-info-circle"></i>
+                                View Details
+                            </button>
+                            
+                            <!-- Watched Button -->
+                            {% if movie.tmdb_id in watched_ids %}
+                            <button class="w-full bg-green-100 text-green-700 border border-green-300 py-2 px-4 rounded-lg text-sm font-semibold cursor-not-allowed flex items-center justify-center gap-2" disabled>
+                                <i class="fas fa-check"></i>
+                                Watched ✅
+                            </button>
+                            {% else %}
+                            <button class="mark-watched-btn w-full bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 py-2 px-4 rounded-lg text-sm font-semibold transition-all duration-300 flex items-center justify-center gap-2" 
+                                    data-movie-id="{{ movie.tmdb_id }}">
+                                <span class="btn-icon flex items-center">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                                <span class="btn-text">Mark as Watched</span>
+                                <span class="loading-spinner hidden">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </span>
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Movie Info -->
+                <div class="p-4">
+                    <h3 class="font-semibold text-foreground text-lg mb-2 line-clamp-2 group-hover:text-primary transition-colors duration-200">
+                        {{ movie.title }}
+                    </h3>
+                    
+                    {% if movie.plot and movie.plot != 'No plot available.' %}
+                    <p class="text-muted-foreground text-sm line-clamp-2 mb-3">
+                        {{ movie.plot }}
+                    </p>
+                    {% endif %}
+                    
+                    <!-- Movie Stats -->
+                    <div class="flex items-center justify-between text-xs text-muted-foreground">
+                        {% if movie.vote_count and movie.vote_count > 0 %}
+                        <span class="flex items-center gap-1">
+                            <i class="fas fa-users"></i>
+                            {{ movie.vote_count|int|format_number }}
+                        </span>
+                        {% endif %}
+                        
+                        {% if movie.popularity and movie.popularity > 0 %}
+                        <span class="flex items-center gap-1">
+                            <i class="fas fa-fire"></i>
+                            {{ "%.0f"|format(movie.popularity) }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+
+        
+        <!-- No Movies Message -->
+        {% if not movies %}
+        <div class="text-center py-16">
+            <div class="w-24 h-24 mx-auto mb-6 bg-muted rounded-full flex items-center justify-center">
+                <i class="fas fa-film text-4xl text-muted-foreground"></i>
+            </div>
+            <h3 class="text-xl font-semibold text-foreground mb-2">No Movies Found</h3>
+            <p class="text-muted-foreground mb-6">
+                We couldn't find any {{ genre.name.lower() }} movies at the moment.
+            </p>
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Related Genres Section -->
+<section class="py-12 bg-muted/30">
+    <div class="container mx-auto px-4">
+        <h2 class="text-2xl lg:text-3xl font-display font-bold text-foreground text-center mb-8">
+            Explore More Genres
+        </h2>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4" id="relatedGenres">
+            <!-- Related genres will be populated by JavaScript -->
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded - Movie DJ Genre Page');
+    console.log('Current user:', '{{ current_user.username if current_user.is_authenticated else "Not authenticated" }}');
+    console.log('User ID:', '{{ current_user.id if current_user.is_authenticated else "None" }}');
+    console.log('User authenticated:', {{ 'true' if current_user.is_authenticated else 'false' }});
+    
+    // Simple test to see if JavaScript is running
+    console.log('🎬 Movie DJ JavaScript is running!');
+    
+    // Sort functionality
+    const sortSelect = document.getElementById('sortSelect');
+    const moviesGrid = document.getElementById('moviesGrid');
+    
+    sortSelect.addEventListener('change', function() {
+        const sortBy = this.value;
+        const movies = Array.from(moviesGrid.children);
+        
+        movies.sort((a, b) => {
+            let aValue, bValue;
+            
+            switch(sortBy) {
+                case 'popularity':
+                    aValue = parseFloat(a.dataset.popularity) || 0;
+                    bValue = parseFloat(b.dataset.popularity) || 0;
+                    return bValue - aValue; // Descending
+                case 'rating':
+                    aValue = parseFloat(a.dataset.rating) || 0;
+                    bValue = parseFloat(b.dataset.rating) || 0;
+                    return bValue - aValue; // Descending
+                case 'year':
+                    aValue = parseInt(a.dataset.year) || 0;
+                    bValue = parseInt(b.dataset.year) || 0;
+                    return bValue - aValue; // Descending
+                case 'title':
+                    aValue = a.dataset.title || '';
+                    bValue = b.dataset.title || '';
+                    return aValue.localeCompare(bValue); // Ascending
+                default:
+                    return 0;
+            }
+        });
+        
+        // Clear and re-append sorted movies
+        moviesGrid.innerHTML = '';
+        movies.forEach(movie => moviesGrid.appendChild(movie));
+    });
+    
+    // Load related genres when page loads
+    loadRelatedGenres();
+    
+    // Load related genres
+    loadRelatedGenres();
+});
+
+async function loadRelatedGenres() {
+    try {
+        const response = await fetch('/api/genres');
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        
+        if (data.success && data.genres) {
+            const relatedGenresContainer = document.getElementById('relatedGenres');
+            const currentGenre = '{{ genre.name.lower() }}';
+            
+            // Filter out current genre and get random selection
+            const otherGenres = Object.entries(data.genres)
+                .filter(([key, genre]) => genre.name.toLowerCase() !== currentGenre)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 12); // Show up to 12 related genres
+            
+            relatedGenresContainer.innerHTML = otherGenres.map(([key, genre]) => `
+                <a href="/genre/${genre.id}" class="group">
+                    <div class="bg-card border border-border rounded-lg p-4 text-center hover:border-primary transition-all duration-200 hover:shadow-lg">
+                        <div class="w-16 h-16 mx-auto mb-3 rounded-lg overflow-hidden bg-muted">
+                            ${genre.image_url ? 
+                                `<img src="${genre.image_url}" alt="${genre.name}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200">` :
+                                `<div class="w-full h-full flex items-center justify-center"><i class="fas fa-film text-2xl text-muted-foreground"></i></div>`
+                            }
+                        </div>
+                        <h3 class="font-medium text-foreground text-sm group-hover:text-primary transition-colors duration-200">
+                            ${genre.name}
+                        </h3>
+                    </div>
+                </a>
+            `).join('');
+        } else {
+            // Handle case where genres data is not available
+            const relatedGenresContainer = document.getElementById('relatedGenres');
+            relatedGenresContainer.innerHTML = `
+                <div class="col-span-full text-center py-8">
+                    <p class="text-muted-foreground">Unable to load related genres at this time.</p>
+                </div>
+            `;
+        }
+    } catch (error) {
+        console.error('Error loading related genres:', error);
+        // Show user-friendly error message
+        const relatedGenresContainer = document.getElementById('relatedGenres');
+        relatedGenresContainer.innerHTML = `
+            <div class="col-span-full text-center py-8">
+                <p class="text-muted-foreground">Unable to load related genres. Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+// Add smooth scrolling for better UX
+function smoothScrollTo(element) {
+    element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start'
+    });
+}
+
+// Add loading states for better UX
+function showLoading(element) {
+    element.classList.add('opacity-50', 'pointer-events-none');
+}
+
+function hideLoading(element) {
+    element.classList.remove('opacity-50', 'pointer-events-none');
+}
+
+function showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 px-6 py-3 rounded-lg shadow-lg transition-all duration-300 transform translate-x-full ${
+        type === 'success' ? 'bg-green-500 text-white' :
+        type === 'error' ? 'bg-red-500 text-white' :
+        'bg-blue-500 text-white'
+    }`;
+    notification.textContent = message;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Animate in
+    setTimeout(() => {
+        notification.classList.remove('translate-x-full');
+    }, 100);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.classList.add('translate-x-full');
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }, 3000);
+}
+
+</script>
+
+<!-- Debug Script -->
+<script>
+// Watched Movies Functionality
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Attach click handlers to mark-watched buttons
+    const watchedButtons = document.querySelectorAll('.mark-watched-btn');
+    
+    watchedButtons.forEach(btn => {
+        btn.onclick = function(e) {
+            e.preventDefault();
+            markMovieAsWatched(this.dataset.movieId, this);
+        };
+    });
+});
+
+async function markMovieAsWatched(movieId, button) {
+    // Show loading state
+    const originalText = button.querySelector('.btn-text').textContent;
+    const originalIcon = button.querySelector('.btn-icon i').className;
+    
+    button.querySelector('.btn-text').textContent = 'Marking...';
+    button.querySelector('.btn-icon i').className = 'fas fa-spinner fa-spin';
+    button.disabled = true;
+    
+    try {
+        const response = await fetch('/mark_watched', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                movie_id: parseInt(movieId)
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (data.status === 'success') {
+            // Update button to watched state
+            button.style.backgroundColor = '#dcfce7';
+            button.style.color = '#15803d';
+            button.style.borderColor = '#86efac';
+            button.querySelector('.btn-text').textContent = 'Watched ✅';
+            button.querySelector('.btn-icon i').className = 'fas fa-check';
+        } else {
+            // Revert on error
+            button.querySelector('.btn-text').textContent = originalText;
+            button.querySelector('.btn-icon i').className = originalIcon;
+            button.disabled = false;
+            alert('Failed to mark movie as watched: ' + data.message);
+        }
+        
+    } catch (error) {
+        // Revert on network error
+        button.querySelector('.btn-text').textContent = originalText;
+        button.querySelector('.btn-icon i').className = originalIcon;
+        button.disabled = false;
+        alert('Network error. Please try again.');
+    }
+}
+
+
+</script>
+
+{% endblock %} 

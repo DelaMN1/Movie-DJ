@@ -1,0 +1,1375 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800;900&family=Bebas+Neue&display=swap');
+
+/* Import Animate.css for animations */
+@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css');
+
+/* CSS Variables for semantic color tokens - Enhanced Neo-Glassmorphism + Cinematic Theme */
+:root {
+  /* Core color tokens - Enhanced Bistro (dark brown) base */
+  --background: 20 15% 8%;
+  --foreground: 45 20% 96%;
+  --border: 20 10% 20%;
+  --input: 20 8% 15%;
+  --ring: 45 60% 70%;
+  
+  /* Primary colors - Enhanced Madder (deep red) */
+  --primary: 350 85% 45%;
+  --primary-foreground: 45 20% 96%;
+  
+  /* Secondary colors - Enhanced Sunset (warm gold) */
+  --secondary: 45 60% 70%;
+  --secondary-foreground: 20 15% 8%;
+  
+  /* Accent colors - Enhanced warm sunset tones */
+  --accent: 30 70% 60%;
+  --accent-foreground: 20 15% 8%;
+  
+  /* Muted colors - Enhanced Bistro variants */
+  --muted: 20 8% 15%;
+  --muted-foreground: 20 5% 60%;
+  
+  /* Destructive colors - Enhanced madder */
+  --destructive: 350 90% 50%;
+  --destructive-foreground: 45 20% 96%;
+  
+  /* Card colors - Enhanced glassmorphism */
+  --card: 20 12% 12%;
+  --card-foreground: 45 20% 96%;
+  
+  /* Popover colors - Enhanced glassmorphism */
+  --popover: 20 12% 12%;
+  --popover-foreground: 45 20% 96%;
+  
+  /* Sidebar colors */
+  --sidebar: 20 15% 8%;
+  --sidebar-foreground: 45 20% 96%;
+  
+  /* Brand gradients - Enhanced Sunset to Madder */
+  --gradient-start: 45 60% 70%;
+  --gradient-end: 350 85% 45%;
+  --gradient-warm: 30 70% 60%;
+  
+  /* Additional gradient stops */
+  --sunset: 45 60% 70%;
+  --madder: 350 85% 45%;
+  --bistro: 20 15% 8%;
+  --warm-orange: 30 70% 60%;
+  
+  /* Enhanced shadows with cinematic glow */
+  --shadow-glow: 0 0 30px rgba(242, 200, 121, 0.4);
+  --shadow-madder: 0 0 25px rgba(198, 5, 48, 0.3);
+  
+  /* Neo-Glassmorphism specific variables */
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --glass-blur: blur(20px);
+  
+  /* Cinematic lighting variables */
+  --spotlight-glow: 0 0 50px rgba(242, 200, 121, 0.2);
+  --cinema-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  --depth-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Dark theme baseline with enhanced cinematic background */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground font-sans;
+    background: 
+      /* Cinematic spotlight effects */
+      radial-gradient(ellipse 800px 400px at 20% 20%, hsl(var(--madder) / 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse 600px 300px at 80% 30%, hsl(var(--sunset) / 0.12) 0%, transparent 50%),
+      radial-gradient(ellipse 1000px 500px at 50% 80%, hsl(var(--warm-orange) / 0.08) 0%, transparent 50%),
+      /* Base gradient */
+      linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--bistro)) 100%);
+    min-height: 100vh;
+    /* Enhanced scrollbar for cinematic feel */
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--accent)) hsl(var(--muted));
+  }
+  
+  /* Custom scrollbar for webkit browsers */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--madder)) 100%);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, hsl(var(--madder)) 0%, hsl(var(--sunset)) 100%);
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-bold tracking-tight;
+  }
+  
+  h1 {
+    @apply text-4xl md:text-6xl;
+  }
+  
+  h2 {
+    @apply text-3xl md:text-4xl;
+  }
+  
+  h3 {
+    @apply text-2xl md:text-3xl;
+  }
+}
+
+/* Enhanced Component styles with Neo-Glassmorphism */
+@layer components {
+  /* Enhanced Button variants with cinematic effects */
+  .btn {
+    @apply inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 transform hover:scale-[1.02] active:scale-[0.98];
+    backdrop-filter: var(--glass-blur);
+  }
+  
+  .btn-default {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+    box-shadow: var(--glass-shadow), var(--spotlight-glow);
+  }
+  
+  .btn-outline {
+    @apply border-2 border-border bg-background/80 backdrop-blur-sm hover:bg-accent hover:text-accent-foreground hover:border-accent;
+    box-shadow: var(--glass-shadow);
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+    box-shadow: var(--glass-shadow), var(--spotlight-glow);
+  }
+  
+  .btn-ghost {
+    @apply hover:bg-accent/20 hover:text-accent-foreground backdrop-blur-sm;
+  }
+  
+  .btn-link {
+    @apply text-primary underline-offset-4 hover:underline font-semibold;
+  }
+  
+  /* Enhanced Hero Button with cinematic effects */
+  .btn-hero {
+    @apply text-white font-bold transform transition-all duration-300 hover:scale-[1.02] active:scale-[0.98];
+    background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 50%, hsl(var(--madder)) 100%);
+    box-shadow: 
+      var(--shadow-glow), 
+      var(--cinema-shadow),
+      0 8px 25px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  .btn-hero:hover {
+    box-shadow: 
+      var(--shadow-madder), 
+      var(--cinema-shadow),
+      0 12px 35px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 40%, hsl(var(--madder)) 100%);
+    transform: translateY(-2px) scale(1.02);
+  }
+  
+  /* Enhanced Button sizes */
+  .btn-sm {
+    @apply h-8 px-3 py-1 text-sm;
+  }
+  
+  .btn-default {
+    @apply h-10 px-4 py-2 text-sm;
+  }
+  
+  .btn-lg {
+    @apply h-12 px-6 py-3 text-base;
+  }
+  
+  .btn-xl {
+    @apply h-14 px-8 py-4 text-lg;
+  }
+  
+  /* Enhanced Card components with Neo-Glassmorphism */
+  .card {
+    @apply rounded-2xl border text-card-foreground transition-all duration-300;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--depth-shadow);
+  }
+  
+  .card:hover {
+    box-shadow: 
+      var(--glass-shadow),
+      var(--cinema-shadow),
+      0 0 30px rgba(242, 200, 121, 0.1);
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+  
+  .card-header {
+    @apply flex flex-col space-y-2 p-8;
+  }
+  
+  .card-title {
+    @apply text-2xl font-bold leading-none tracking-tight;
+  }
+  
+  .card-description {
+    @apply text-base text-muted-foreground leading-relaxed;
+  }
+  
+  .card-content {
+    @apply p-8 pt-0;
+  }
+  
+  .card-footer {
+    @apply flex items-center p-8 pt-0;
+  }
+  
+  /* Enhanced Genre card with cinematic effects */
+  .genre-card {
+    @apply relative overflow-hidden rounded-xl cursor-pointer transition-all duration-500 border;
+    min-height: 180px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--depth-shadow);
+    transform: translateY(0) rotateX(0deg);
+  }
+  
+  .genre-card:hover {
+    transform: translateY(-8px) scale(1.03) rotateX(2deg);
+    box-shadow: 
+      var(--glass-shadow),
+      var(--cinema-shadow),
+      0 0 40px rgba(242, 200, 121, 0.2);
+    border-color: hsl(var(--accent));
+  }
+  
+  .genre-card.selected {
+    @apply ring-2 ring-offset-2 ring-offset-background;
+    --tw-ring-color: hsl(var(--sunset));
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 
+      var(--glass-shadow),
+      var(--cinema-shadow),
+      0 0 30px rgba(242, 200, 121, 0.3);
+    border-color: hsl(var(--sunset));
+  }
+  
+  /* Genre card image overlay with enhanced effects */
+  .genre-card-image {
+    @apply absolute inset-0 w-full h-full object-cover transition-transform duration-700;
+  }
+  
+  .genre-card:hover .genre-card-image {
+    transform: scale(1.15) rotate(1deg);
+  }
+  
+  .genre-card-overlay {
+    @apply absolute inset-0;
+    background: linear-gradient(
+      135deg,
+      rgba(0, 0, 0, 0.6) 0%,
+      rgba(0, 0, 0, 0.3) 50%,
+      rgba(0, 0, 0, 0.7) 100%
+    );
+    transition: background 0.5s ease;
+  }
+  
+  .genre-card:hover .genre-card-overlay {
+    background: linear-gradient(
+      135deg,
+      hsla(var(--madder), 0.7) 0%,
+      hsla(var(--warm-orange), 0.4) 50%,
+      hsla(var(--sunset), 0.5) 100%
+    );
+  }
+  
+  .genre-card.selected .genre-card-overlay {
+    background: linear-gradient(
+      135deg,
+      hsla(var(--madder), 0.8) 0%,
+      hsla(var(--warm-orange), 0.6) 50%,
+      hsla(var(--sunset), 0.7) 100%
+    );
+  }
+  
+  /* Genre card content with enhanced typography */
+  .genre-card-content {
+    @apply relative z-10 p-6 h-full flex flex-col justify-end;
+  }
+  
+  .genre-card h3 {
+    @apply text-lg font-semibold text-white;
+    text-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.8),
+      0 0 10px rgba(0, 0, 0, 0.5);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+  }
+  
+  /* Enhanced Movie card with cinematic effects */
+  .movie-card {
+    @apply relative overflow-hidden rounded-2xl border-2 text-card-foreground transition-all duration-500;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--depth-shadow);
+  }
+  
+  .movie-card:hover {
+    transform: translateY(-12px) scale(1.03) rotateY(2deg);
+    box-shadow: 
+      var(--glass-shadow),
+      var(--cinema-shadow),
+      0 0 50px rgba(242, 200, 121, 0.15);
+    border-color: hsl(var(--accent));
+  }
+  
+  .movie-card.selected {
+    @apply ring-2 ring-accent ring-offset-2 ring-offset-background;
+    border-color: hsl(var(--accent));
+  }
+  
+  /* Enhanced Form components with glassmorphism */
+  .input {
+    @apply flex h-10 w-full rounded-lg border px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-300;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--depth-shadow);
+  }
+  
+  .input:focus {
+    box-shadow: 
+      var(--depth-shadow),
+      0 0 20px rgba(242, 200, 121, 0.2);
+    border-color: hsl(var(--accent));
+  }
+  
+  .select {
+    @apply flex h-10 w-full items-center justify-between rounded-lg border px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-300;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--depth-shadow);
+  }
+  
+  .select:focus {
+    box-shadow: 
+      var(--depth-shadow),
+      0 0 20px rgba(242, 200, 121, 0.2);
+    border-color: hsl(var(--accent));
+  }
+  
+  /* Utility classes */
+  .text-gradient-hero {
+    @apply bg-gradient-hero bg-clip-text text-transparent;
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-300 hover:scale-105;
+  }
+  
+  /* Enhanced Animation utilities */
+  .animate-enter {
+    @apply animate-enter;
+  }
+  
+  .animate-exit {
+    @apply animate-exit;
+  }
+  
+  .animate-fade-in {
+    @apply animate-fade-in;
+  }
+  
+  .animate-fade-out {
+    @apply animate-fade-out;
+  }
+  
+  .animate-scale-in {
+    @apply animate-scale-in;
+  }
+  
+  .animate-scale-out {
+    @apply animate-scale-out;
+  }
+  
+  .animate-slide-in-right {
+    @apply animate-slide-in-right;
+  }
+}
+
+/* Enhanced Custom styles for Movie DJ with Neo-Glassmorphism */
+@layer components {
+  .btn-primary {
+    @apply btn btn-hero;
+  }
+  
+  .btn-secondary {
+    @apply btn btn-outline;
+  }
+  
+  .input-field {
+    @apply input;
+  }
+  
+  .file-input {
+    @apply block w-full text-base text-muted-foreground file:mr-4 file:py-3 file:px-6 file:rounded-xl file:border-0 file:text-base file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90 file:cursor-pointer;
+  }
+  
+  .text-shadow-lg {
+    text-shadow: 
+      2px 2px 4px rgba(0, 0, 0, 0.8),
+      0 0 10px rgba(0, 0, 0, 0.5);
+  }
+  
+  /* Enhanced spacing utilities */
+  .section-padding {
+    @apply py-16 px-4 sm:px-6 lg:px-8;
+  }
+  
+  .container-padding {
+    @apply px-4 sm:px-6 lg:px-8;
+  }
+  
+  /* Enhanced text utilities with cinematic typography */
+  .text-hero {
+    @apply text-4xl md:text-6xl lg:text-7xl font-display font-bold leading-tight;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+  }
+  
+  .text-section-title {
+    @apply text-3xl md:text-4xl lg:text-5xl font-display font-bold leading-tight;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+  }
+  
+  .text-card-title {
+    @apply text-xl md:text-2xl font-display font-semibold leading-tight;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+  }
+  
+  /* Enhanced background utilities with glassmorphism */
+  .bg-glass {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+  
+  .bg-glass-strong {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(25px);
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: var(--glass-shadow), var(--cinema-shadow);
+  }
+  
+  /* Enhanced animation utilities */
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  .animate-float-delayed {
+    animation: float 6s ease-in-out infinite;
+    animation-delay: 2s;
+  }
+  
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(1deg); }
+  }
+  
+  /* Enhanced hover effects with cinematic feel */
+  .hover-lift {
+    @apply transition-all duration-500 hover:transform hover:scale-105 hover:-translate-y-4;
+  }
+  
+  .hover-glow {
+    @apply transition-all duration-300 hover:shadow-glow hover:shadow-lg;
+  }
+  
+  /* Parallax scrolling effect */
+  .parallax {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  
+  /* Skeleton loading with shimmer */
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, 
+      hsl(var(--muted)) 0%, 
+      hsl(var(--muted) / 0.5) 50%, 
+      hsl(var(--muted)) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+/* Welcome overlay styles with enhanced glassmorphism */
+.welcome-overlay {
+  @apply bg-gradient-hero;
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--cinema-shadow);
+}
+
+/* Enhanced Gradient utilities with cinematic effects */
+.bg-gradient-sunset {
+  background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 100%);
+  box-shadow: var(--spotlight-glow);
+}
+
+.bg-gradient-madder {
+  background: linear-gradient(135deg, hsl(var(--madder)) 0%, hsl(var(--warm-orange)) 100%);
+  box-shadow: var(--shadow-madder);
+}
+
+.bg-gradient-hero {
+  background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 50%, hsl(var(--madder)) 100%);
+  box-shadow: var(--shadow-glow), var(--cinema-shadow);
+}
+
+.bg-gradient-warm {
+  background: linear-gradient(135deg, hsl(var(--warm-orange)) 0%, hsl(var(--sunset)) 100%);
+  box-shadow: var(--spotlight-glow);
+}
+
+.text-gradient-hero {
+  background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 50%, hsl(var(--madder)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease-in-out infinite;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 900;
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Enhanced shadow utilities with cinematic effects */
+.shadow-glow {
+  box-shadow: var(--shadow-glow), var(--depth-shadow);
+}
+
+.shadow-glow-lg {
+  box-shadow: var(--shadow-glow), var(--cinema-shadow), 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.shadow-madder {
+  box-shadow: var(--shadow-madder), var(--depth-shadow);
+}
+
+/* Enhanced glassmorphism shadows */
+.shadow-glass {
+  box-shadow: var(--glass-shadow), var(--depth-shadow);
+}
+
+.shadow-glass-lg {
+  box-shadow: var(--glass-shadow), var(--cinema-shadow);
+}
+
+.shadow-cinema {
+  box-shadow: var(--cinema-shadow), var(--spotlight-glow);
+}
+
+/* Enhanced Navigation Styles with Neo-Glassmorphism */
+nav {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 2px solid var(--glass-border);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--glass-shadow);
+}
+
+nav:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-bottom-color: rgba(255, 255, 255, 0.25);
+    box-shadow: var(--glass-shadow), var(--cinema-shadow);
+}
+
+/* Enhanced mobile navigation */
+@media (max-width: 768px) {
+    nav {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(25px);
+    }
+}
+
+/* Enhanced Navigation link underline animation with cinematic effects */
+.nav-link-underline {
+    position: relative;
+    font-weight: 600;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    font-family: 'Montserrat', sans-serif;
+}
+
+.nav-link-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, hsl(var(--sunset)) 0%, hsl(var(--warm-orange)) 100%);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--spotlight-glow);
+}
+
+.nav-link-underline:hover::after {
+    width: 100%;
+}
+
+.nav-link-underline:hover {
+    transform: translateY(-2px);
+    text-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        0 0 10px rgba(242, 200, 121, 0.3);
+}
+
+/* Enhanced User dropdown menu with glassmorphism */
+.user-dropdown {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 2px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--cinema-shadow);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 1rem;
+}
+
+.user-dropdown a {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0.75rem;
+    margin: 0.25rem 0.5rem;
+    background: transparent;
+}
+
+.user-dropdown a:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    transform: translateX(6px) scale(1.02);
+    box-shadow: var(--depth-shadow);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Enhanced Hero Carousel Styles with cinematic effects */
+.hero-carousel {
+    position: relative;
+    background: linear-gradient(135deg, hsl(var(--bistro)) 0%, hsl(var(--muted)) 50%, hsl(var(--card)) 100%);
+    overflow: hidden;
+}
+
+.hero-carousel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(ellipse 800px 400px at 20% 20%, hsl(var(--madder) / 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse 600px 300px at 80% 30%, hsl(var(--sunset) / 0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.carousel-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 2;
+}
+
+.carousel-slide {
+    min-width: 100%;
+    height: 100%;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    /* Enhanced cinematic blur effect */
+    filter: blur(0.2px) contrast(1.05);
+    transition: filter 0.5s ease;
+}
+
+.carousel-slide:hover {
+    filter: blur(0px) contrast(1.1);
+}
+
+/* Genre Recommendations Page Styles */
+.genre-header {
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.4) 100%);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.movie-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center;
+}
+
+.movie-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+.movie-card .aspect-\[2\/3\] {
+    aspect-ratio: 2/3;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Breadcrumb styles */
+.breadcrumb-item {
+    transition: color 0.2s ease;
+}
+
+.breadcrumb-item:hover {
+    color: hsl(var(--primary));
+}
+
+/* Sort dropdown styles */
+.sort-select {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+}
+
+.sort-select:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: hsl(var(--primary));
+    border-color: transparent;
+}
+
+/* Related genres grid */
+.related-genre-card {
+    transition: all 0.2s ease;
+    border: 1px solid hsl(var(--border));
+}
+
+.related-genre-card:hover {
+    border-color: hsl(var(--primary));
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Loading states */
+.loading-shimmer {
+    background: linear-gradient(90deg, 
+        hsl(var(--muted)) 0%, 
+        hsl(var(--muted) / 0.5) 50%, 
+        hsl(var(--muted)) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    .genre-header h1 {
+        font-size: 2.5rem;
+    }
+    
+    .movie-card {
+        transform: none;
+    }
+    
+    .movie-card:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .genre-header .flex-col {
+        gap: 1rem;
+    }
+    
+    .genre-header .w-32 {
+        width: 6rem;
+        height: 6rem;
+    }
+}
+
+/* Enhanced Watched Button Styles with glassmorphism */
+.watched-btn {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    font-family: 'Montserrat', sans-serif;
+}
+
+.watched-btn:hover:not(:disabled) {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: var(--glass-shadow), var(--cinema-shadow);
+    border-color: hsl(var(--accent));
+}
+
+.watched-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.watched-btn.watched {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    border: 2px solid #047857;
+    box-shadow: var(--glass-shadow), 0 4px 15px rgba(5, 150, 105, 0.4);
+    backdrop-filter: var(--glass-blur);
+}
+
+.watched-btn.watched:hover:not(:disabled) {
+    background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: var(--glass-shadow), var(--cinema-shadow), 0 8px 25px rgba(5, 150, 105, 0.5);
+    border-color: #065f46;
+}
+
+/* Notification Styles */
+.notification-enter {
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.notification-enter-active {
+    transform: translateX(0);
+    opacity: 1;
+    transition: all 0.3s ease-out;
+}
+
+.notification-exit {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.notification-exit-active {
+    transform: translateX(100%);
+    opacity: 0;
+    transition: all 0.3s ease-in;
+}
+
+/* Movie Card Hover Enhancements */
+.movie-card:hover .watched-btn {
+    transform: scale(1.02);
+}
+
+.movie-card:hover .watched-btn.watched {
+    box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.3);
+}
+
+/* Enhanced carousel navigation with glassmorphism */
+.carousel-nav-btn {
+    opacity: 0;
+    transform: scale(0.8);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--glass-bg) !important;
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+}
+
+.hero-carousel:hover .carousel-nav-btn {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.carousel-nav-btn:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    transform: scale(1.15) !important;
+    box-shadow: var(--glass-shadow), var(--cinema-shadow);
+    border-color: hsl(var(--accent));
+}
+
+.carousel-indicators {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 90vw;
+    overflow-x: auto;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 2rem;
+    padding: 0.5rem 1rem;
+    box-shadow: var(--glass-shadow);
+}
+
+.carousel-indicators::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+
+.hero-carousel:hover .carousel-indicators {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.carousel-indicator {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.carousel-indicator.active {
+    background: hsl(var(--sunset));
+    transform: scale(1.3);
+    box-shadow: var(--spotlight-glow);
+    border-color: hsl(var(--sunset));
+}
+
+.carousel-indicator:hover {
+    background: rgba(255, 255, 255, 0.8);
+    transform: scale(1.2);
+    box-shadow: var(--spotlight-glow);
+}
+
+/* Enhanced Smart Text Overlay System with cinematic effects */
+.carousel-text-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.6) 0%,
+        rgba(0, 0, 0, 0.3) 30%,
+        rgba(0, 0, 0, 0.15) 60%,
+        transparent 100%
+    );
+    padding: 6rem 2rem 3rem 2rem;
+    z-index: 10;
+    /* Enhanced animation for overlay appearance */
+    animation: overlayFadeIn 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced animation for overlay appearance */
+@keyframes overlayFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.carousel-text-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    /* Clean, minimal styling without blur or heavy backgrounds */
+    padding: 2rem;
+    /* Smooth transitions for subtle effects */
+    transition: all 0.3s ease;
+}
+
+.carousel-text-content h2 {
+    text-shadow: 
+        2px 2px 4px rgba(0, 0, 0, 0.8),
+        0 0 12px rgba(0, 0, 0, 0.6);
+    margin-bottom: 1.5rem;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 900;
+    /* Enhanced text readability */
+    filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.6));
+}
+
+.carousel-text-content p {
+    text-shadow: 
+        1px 1px 3px rgba(0, 0, 0, 0.7),
+        0 0 8px rgba(0, 0, 0, 0.4);
+    margin-bottom: 2rem;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    /* Enhanced text readability */
+    filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.5));
+}
+
+.carousel-text-content .rating-display {
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+    font-weight: 700;
+}
+
+/* Hero Content Styles */
+.hero-content {
+    position: relative;
+    z-index: 10;
+}
+
+.text-gradient-hero {
+    background: linear-gradient(135deg, hsl(var(--sunset)) 0%, hsl(var(--madder)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .hero-carousel .carousel-nav-btn {
+        opacity: 1;
+        transform: scale(1);
+    }
+    
+    .hero-carousel .carousel-indicators {
+        opacity: 1;
+        transform: translateY(0);
+        padding: 0 1rem;
+    }
+    
+    .carousel-indicator {
+        width: 10px;
+        height: 10px;
+    }
+    
+    .carousel-text-overlay {
+        padding: 3rem 1.5rem 1.5rem 1.5rem;
+    }
+    
+    .carousel-text-content {
+        padding: 1.5rem;
+        margin: 0 1rem;
+    }
+    
+    .carousel-text-content h2 {
+        font-size: 2.5rem;
+        line-height: 1.2;
+    }
+    
+    .carousel-text-content p {
+        font-size: 1.125rem;
+        line-height: 1.4;
+    }
+}
+
+@media (max-width: 480px) {
+    .carousel-indicators {
+        max-width: 80vw;
+        padding: 0 0.5rem;
+    }
+    
+    .carousel-indicator {
+        width: 8px;
+        height: 8px;
+    }
+    
+    .carousel-text-overlay {
+        padding: 2rem 1rem 1rem 1rem;
+    }
+    
+    .carousel-text-content {
+        padding: 1rem;
+        margin: 0 0.5rem;
+        border-radius: 0.75rem;
+    }
+    
+    .carousel-text-content h2 {
+        font-size: 2rem;
+        line-height: 1.1;
+    }
+    
+    .carousel-text-content p {
+        font-size: 1rem;
+        line-height: 1.3;
+    }
+}
+
+/* Watched Button Styles */
+.watched-btn.watched {
+    background-color: rgb(22 163 74) !important; /* green-600 */
+    border-color: rgb(21 128 61) !important; /* green-700 */
+    color: white !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    transform: scale(1.02);
+}
+
+.watched-btn.watched:hover {
+    background-color: rgb(21 128 61) !important; /* green-700 */
+    transform: scale(1.05);
+}
+
+.watched-btn.watched .watched-text {
+    font-weight: 600;
+    color: white !important;
+}
+
+.watched-btn.watched i {
+    color: white !important;
+    animation: checkmark-appear 0.3s ease-in-out;
+}
+
+@keyframes checkmark-appear {
+    0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(0deg);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+/* Enhanced button hover effects */
+.watched-btn:not(.watched):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* Notification styles */
+.notification {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 500;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    animation: slide-in-right 0.3s ease-out;
+}
+
+@keyframes slide-in-right {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Watched count badge enhancement */
+
+
+/* Enhanced notification styles with glassmorphism */
+.notification-enhanced {
+  @apply fixed top-6 right-6 z-50 px-8 py-6 rounded-2xl;
+  @apply transform transition-all duration-500 ease-out;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: 2px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--cinema-shadow);
+  font-weight: 600;
+  font-size: 1.1rem;
+  font-family: 'Montserrat', sans-serif;
+}
+
+.notification-enhanced.success {
+  @apply text-green-400;
+  border-color: rgba(34, 197, 94, 0.3);
+  box-shadow: var(--glass-shadow), var(--cinema-shadow), 0 15px 35px rgba(34, 197, 94, 0.3);
+}
+
+.notification-enhanced.error {
+  @apply text-red-400;
+  border-color: rgba(239, 68, 68, 0.3);
+  box-shadow: var(--glass-shadow), var(--cinema-shadow), 0 15px 35px rgba(239, 68, 68, 0.3);
+}
+
+.notification-enhanced.info {
+  @apply text-blue-400;
+  border-color: rgba(59, 130, 246, 0.3);
+  box-shadow: var(--glass-shadow), var(--cinema-shadow), 0 15px 35px rgba(59, 130, 246, 0.3);
+}
+
+/* Success checkmark overlay for movie cards */
+.success-checkmark-overlay {
+  @apply absolute inset-0 flex items-center justify-center;
+  @apply bg-black bg-opacity-50 rounded-lg;
+  animation: checkmark-fade-in 0.3s ease-out;
+}
+
+.success-checkmark-overlay i {
+  @apply text-6xl text-green-400;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+  animation: checkmark-bounce 0.6s ease-out;
+}
+
+/* Keyframe animations */
+@keyframes checkmark-appear {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes success-bounce {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(1.15);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  75% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes checkmark-fade-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes checkmark-bounce {
+  0% {
+    transform: scale(0.5) rotate(-10deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(5deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Pulse animation for loading state */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Custom styles for Movie DJ */
+
+/* Watched Button Styles */
+@layer components {
+    /* Base watched button styles */
+    .watched-btn {
+        @apply transition-all duration-300 ease-in-out;
+    }
+    
+    /* Unwatched state */
+    .watched-btn.unwatched {
+        @apply bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300;
+    }
+    
+    .watched-btn.unwatched:hover {
+        @apply bg-gray-200 border-gray-400 shadow-md;
+    }
+    
+    /* Watched state */
+    .watched-btn.watched {
+        @apply bg-green-100 hover:bg-green-200 text-green-800 border border-green-300;
+    }
+    
+    .watched-btn.watched:hover {
+        @apply bg-green-200 border-green-400 shadow-md;
+    }
+    
+    /* Loading state */
+    .watched-btn.loading {
+        @apply opacity-75 cursor-not-allowed;
+    }
+    
+    .watched-btn.loading:hover {
+        @apply transform-none shadow-none;
+    }
+    
+    /* Button icon and text transitions */
+    .watched-btn .btn-icon,
+    .watched-btn .btn-text {
+        @apply transition-all duration-200;
+    }
+    
+    /* Loading spinner */
+    .watched-btn .loading-spinner {
+        @apply flex items-center justify-center;
+    }
+    
+    /* Hover effects */
+    .watched-btn:not(.loading):hover {
+        @apply transform scale-105;
+    }
+    
+    /* Focus states for accessibility */
+    .watched-btn:focus {
+        @apply outline-none ring-2 ring-primary ring-offset-2;
+    }
+    
+    /* Disabled state */
+    .watched-btn:disabled {
+        @apply opacity-50 cursor-not-allowed;
+    }
+    
+    .watched-btn:disabled:hover {
+        @apply transform-none shadow-none;
+    }
+}
